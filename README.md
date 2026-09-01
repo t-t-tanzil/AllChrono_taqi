@@ -15,7 +15,7 @@ watch's full JSON-backed details.
 - MVVM + a lightweight, genuine Clean Architecture split (presentation / domain / data)
 - Local JSON dataset as the source of truth for listings
 - Incremental grid pagination (10 items at a time, driven by scroll position)
-- Search by model name, case-insensitive
+- Search by make and/or model, case-insensitive
 - Minimum / maximum price filtering
 - Price sorting (Default, Low → High, High → Low)
 - Tap-through detail screen with a larger image and full record details
@@ -97,9 +97,13 @@ and so `WatchListViewModel`'s pagination logic can be unit-tested against a fake
 - **No navigation library.** There are three screens and one linear stack (splash → listing
   → detail), so a small `mutableStateOf`-driven switch in `MainActivity` — with
   `BackHandler` for the detail screen — does the job without pulling in Navigation-Compose.
-- **Search is model-only by request.** The brief's suggested "Rolex Submariner" combined
-  matching was replaced with a straightforward model-name search per direction received
-  after the initial build — `FilterWatchesUseCase` now only checks `watch.model`.
+- **Search matches make, model, and the combined "make model" string.** This was briefly
+  narrowed to model-only, then reverted — a model-only search means typing a make like
+  "Rolex" returns nothing, which reads as broken in a marketplace search box even though
+  it was working as specified. `FilterWatchesUseCase.matchesQuery` checks `make`, `model`,
+  and `"$make $model"` so a make alone, a model alone, or a combined query like
+  "Rolex Submariner" all resolve sensibly. It's still plain case-insensitive substring
+  matching — a query can match mid-word (e.g. "rol" matches "Cont**rol**").
 - **The detail screen reuses in-memory data, no re-fetch.** `WatchListViewModel` already
   holds the full parsed list; tapping a card passes that `Watch` straight to
   `WatchDetailScreen` via a callback rather than looking it up again by ID through the
@@ -131,8 +135,8 @@ were pending resume loading once the network returns.
 Unit tests cover the two areas most worth protecting against regressions — filtering logic
 and pagination:
 
-- `FilterWatchesUseCaseTest` — search by model (case-insensitive), confirms make is ignored
-  by search, price-range bounds, null/blank bounds (no-op), ascending sort, descending sort,
+- `FilterWatchesUseCaseTest` — search by model, search by make, combined "make model"
+  queries, price-range bounds, null/blank bounds (no-op), ascending sort, descending sort,
   and all three composed together.
 - `WatchListViewModelTest` — initial page is 10 items, each `onLoadMore()` grows the visible
   list by 10, loading past the end of the list is a no-op, and changing the search query

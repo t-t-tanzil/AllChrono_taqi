@@ -34,10 +34,13 @@ class FilterWatchesUseCaseTest {
     }
 
     @Test
-    fun `search is model-only and ignores make`() {
-        val result = useCase(watches, WatchFilter(query = "Rolex"))
+    fun `search matches make and make-plus-model combos`() {
+        val byMake = useCase(watches, WatchFilter(query = "Rolex"))
+        assertEquals(2, byMake.size)
 
-        assertTrue(result.isEmpty())
+        val byCombo = useCase(watches, WatchFilter(query = "Rolex Submariner"))
+        assertEquals(1, byCombo.size)
+        assertEquals("w-1", byCombo.first().id)
     }
 
     @Test
