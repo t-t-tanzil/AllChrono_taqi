@@ -6,7 +6,8 @@ AllChrono is a native Android listing screen for a premium watch marketplace. It
 ~1,000 watches from a bundled local JSON file, renders them in a two-column grid with
 incremental (10-at-a-time) pagination, and supports search, price-range filtering, and
 price sorting — all while remaining fully usable offline, since only the product images
-are network-dependent.
+are network-dependent. Tapping a card opens a detail screen with a larger image and the
+watch's full JSON-backed details.
 
 ## Features
 
@@ -14,9 +15,10 @@ are network-dependent.
 - MVVM + a lightweight, genuine Clean Architecture split (presentation / domain / data)
 - Local JSON dataset as the source of truth for listings
 - Incremental grid pagination (10 items at a time, driven by scroll position)
-- Search by make and/or model, case-insensitive
+- Search by model name, case-insensitive
 - Minimum / maximum price filtering
 - Price sorting (Default, Low → High, High → Low)
+- Tap-through detail screen with a larger image and full record details
 - Network image loading via Coil, with loading and error placeholders
 - Offline-aware behavior: the listing works with no network at all
 - Branded splash screen that checks connectivity before loading the listing
@@ -39,7 +41,7 @@ are network-dependent.
 ## Architecture
 
 ```
-Compose UI  (SplashScreen, WatchListScreen, WatchCard, FilterBottomSheet)
+Compose UI  (SplashScreen, WatchListScreen, WatchCard, WatchDetailScreen, FilterBottomSheet)
     ↓
 ViewModel   (SplashViewModel, WatchListViewModel — own all UI state)
     ↓
@@ -92,9 +94,21 @@ and so `WatchListViewModel`'s pagination logic can be unit-tested against a fake
   strictly image loading, not data fetching.
 - **kotlinx.serialization over Gson/Moshi** — no reflection, plugs into the Kotlin compiler
   directly, and the project is small enough that a codegen-based parser is proportionate.
-- **No navigation library.** There are exactly two screens and one linear transition
-  (splash → listing, one-way), so a `mutableStateOf` switch in `MainActivity` does the job
-  without pulling in Navigation-Compose for something Navigation-Compose isn't needed for.
+- **No navigation library.** There are three screens and one linear stack (splash → listing
+  → detail), so a small `mutableStateOf`-driven switch in `MainActivity` — with
+  `BackHandler` for the detail screen — does the job without pulling in Navigation-Compose.
+- **Search is model-only by request.** The brief's suggested "Rolex Submariner" combined
+  matching was replaced with a straightforward model-name search per direction received
+  after the initial build — `FilterWatchesUseCase` now only checks `watch.model`.
+- **The detail screen reuses in-memory data, no re-fetch.** `WatchListViewModel` already
+  holds the full parsed list; tapping a card passes that `Watch` straight to
+  `WatchDetailScreen` via a callback rather than looking it up again by ID through the
+  repository — there's nothing to fetch that isn't already in memory.
+- **Detail-screen offline state is a snapshot, not live-observed.** It's captured from
+  `WatchListUiState.isOffline` at the moment of the tap. If connectivity changes while the
+  detail screen is open, the image slot doesn't react — a live `ConnectivityObserver` on a
+  single, short-lived detail screen wasn't worth the extra plumbing, and Coil's own
+  error placeholder still covers the failure case regardless.
 
 ## Offline Behavior
 
@@ -117,8 +131,8 @@ were pending resume loading once the network returns.
 Unit tests cover the two areas most worth protecting against regressions — filtering logic
 and pagination:
 
-- `FilterWatchesUseCaseTest` — search by model, search by make, combined "make model"
-  queries, price-range bounds, null/blank bounds (no-op), ascending sort, descending sort,
+- `FilterWatchesUseCaseTest` — search by model (case-insensitive), confirms make is ignored
+  by search, price-range bounds, null/blank bounds (no-op), ascending sort, descending sort,
   and all three composed together.
 - `WatchListViewModelTest` — initial page is 10 items, each `onLoadMore()` grows the visible
   list by 10, loading past the end of the list is a no-op, and changing the search query
@@ -149,7 +163,7 @@ and reviewed manually against the assignment brief rather than accepted as-is.
 
 - Real API integration behind the existing `WatchRepository` interface (no UI/ViewModel
   changes needed)
-- A watch detail screen
+- A live connectivity observer on the detail screen, instead of a snapshot at tap time
 - Favorites / saved searches
 - Persisting the last-used filter and sort across app launches
 - On-disk image caching for a fully offline gallery (Coil currently caches in memory + its

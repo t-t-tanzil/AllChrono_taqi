@@ -28,7 +28,7 @@ fun WatchSearchBar(
         modifier = modifier.fillMaxWidth(),
         placeholder = {
             Text(
-                text = "Search by make or model",
+                text = "Search by model",
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

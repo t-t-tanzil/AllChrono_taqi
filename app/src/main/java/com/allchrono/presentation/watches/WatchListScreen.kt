@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.allchrono.domain.model.Watch
 import com.allchrono.presentation.watches.components.EmptyState
 import com.allchrono.presentation.watches.components.WatchSearchBar
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -47,6 +48,7 @@ private const val LOAD_MORE_THRESHOLD = 4
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WatchListRoute(
+    onWatchClick: (Watch, Boolean) -> Unit,
     viewModel: WatchListViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -101,6 +103,7 @@ fun WatchListRoute(
                 else -> WatchGrid(
                     uiState = uiState,
                     onLoadMore = viewModel::onLoadMore,
+                    onWatchClick = onWatchClick,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -126,6 +129,7 @@ fun WatchListRoute(
 private fun WatchGrid(
     uiState: WatchListUiState,
     onLoadMore: () -> Unit,
+    onWatchClick: (Watch, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val gridState = rememberLazyGridState()
@@ -151,7 +155,11 @@ private fun WatchGrid(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(items = uiState.visibleWatches, key = { it.id }) { watch ->
-            WatchCard(watch = watch, isOffline = uiState.isOffline)
+            WatchCard(
+                watch = watch,
+                isOffline = uiState.isOffline,
+                onClick = { onWatchClick(watch, uiState.isOffline) },
+            )
         }
 
         if (uiState.hasMore) {

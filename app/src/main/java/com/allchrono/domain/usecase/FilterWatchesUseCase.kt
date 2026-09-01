@@ -27,9 +27,7 @@ class FilterWatchesUseCase @Inject constructor() {
 
     private fun matchesQuery(watch: Watch, query: String): Boolean {
         if (query.isEmpty()) return true
-        return watch.make.contains(query, ignoreCase = true) ||
-            watch.model.contains(query, ignoreCase = true) ||
-            "${watch.make} ${watch.model}".contains(query, ignoreCase = true)
+        return watch.model.contains(query, ignoreCase = true)
     }
 
     private fun withinPriceRange(watch: Watch, minPrice: Long?, maxPrice: Long?): Boolean {
