@@ -1210,3 +1210,5 @@ The main principles behind the implementation are:
 Built as a response to the **AllChrono Mobile Take-Home** watch listing assignment.
 
 The supplied assignment describes AllChrono as a watch marketplace and provides a dataset of approximately 1,000 watches to be rendered as a searchable/filterable listing with network-loaded images.
+
+Demo video: https://drive.google.com/file/d/1hwcu3KNE2yiFfh6u032WNnJHrs1OWJKq/view?usp=sharing
