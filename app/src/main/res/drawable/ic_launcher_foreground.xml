@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- watch crown -->
+    <path
+        android:fillColor="#C9A265"
+        android:pathData="M75,51 h5 v6 h-5 z" />
+    <!-- watch case ring -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#C9A265"
+        android:strokeWidth="4"
+        android:pathData="M54,54 m-21,0 a21,21 0 1,0 42,0 a21,21 0 1,0 -42,0" />
+    <!-- hands -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5EFE3"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M54,54 L54,42" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5EFE3"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M54,54 L63,54" />
+</vector>
